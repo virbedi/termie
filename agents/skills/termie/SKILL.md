@@ -1,7 +1,7 @@
 ---
 name: termie
 description: >-
-  Works on Termie, the native macOS bento grid of login shells. Use when
+  Works on Termie, the native macOS bento grid of terminals. Use when
   changing sessions, terminal hosting, Claude or iTerm titles, the grid
   layout, settings, or the Xcode project.
 ---
@@ -18,7 +18,7 @@ Termie shows several real terminals in one window. The useful case is several AI
 - Pure logic: `Packages/TermieCore`. Title filtering, OSC interpretation, equal canvas frames, session reorder, and per-shell themes live here. Add tests in `Packages/TermieCore/Tests`.
 - The main canvas starts from `equalGridFrames` so visible sessions occupy nearly equal windows in reading order. Drag a window by its title bar; it follows the pointer and may cover the others until drop. On drop, `canvasDropSlot` plus `reorderOccupyingSlot` pack the windows back into a non-overlapping reading order. Drag any edge (`resizeTileEdge`) or corner (`resizeTileCorner`) to resize that window alone. If it covers another window, `revealCoveredWindows` shrinks the covered one out of the overlap, never below the minimum span, and stops the covering window at that footprint. Windows that still overlap draw smallest-on-top via `drawsAboveOverlappingWindows`. The hit targets are invisible and placed with `position` in the grid, not `offset`. Custom sizes stay until the session set changes or Equalize runs. The focused terminal is the one with the accent border. Focus does not change which slot a window occupies. **⌘⇧G** (Equalize Grid) clears custom sizes and snaps back to the predetermined equal layout.
 - App chrome follows the global default `ShellTheme` (`settings.defaultTheme`), not the focused tile. New terminals start on that same default. Click the color swatch, the context menu, or **⌘⇧D** to cycle a tile through dark, light, deep blue, gray, and deep green. `TerminalHost` pushes SwiftTerm colors from that theme; tile chrome is painted from the palette and must not set `preferredColorScheme`.
-- Terminal view: `Termie/Sessions`. `TermieTerminalView` subclasses SwiftTerm `LocalProcessTerminalView`. Start the login shell from a usable frame (`onUsableSize` / `startIfNeeded`), not only from `updateNSView`—SwiftUI often updates the representable while bounds are still zero when a tile is added. Dropping files or a screenshot on a terminal inserts `shellDropText` at the cursor: single-quoted paths, no newline. A screenshot that is only image data is written under the temporary `Termie` directory first. File promises use the same insertion once the file arrives.
+- Terminal view: `Termie/Sessions`. `TermieTerminalView` subclasses SwiftTerm `LocalProcessTerminalView`. Start the shell from a usable frame (`onUsableSize` / `startIfNeeded`), not only from `updateNSView`—SwiftUI often updates the representable while bounds are still zero when a tile is added. Dropping files or a screenshot on a terminal inserts `shellDropText` at the cursor: single-quoted paths, no newline. During `draggingEntered` / `draggingUpdated`, only check pasteboard *types* via `shellDropPasteboardTypesAcceptable`—never read file-promise data early or screenshot thumbnail drops break. A screenshot that is only image data (or a clipboard paste of an image) is written under the temporary `Termie` directory first (`shellDropImageURL`). File promises use the same insertion once the file arrives. `onFileDropTargeted` drives the tile accent while a file drag hovers that terminal.
 
 ## Shell
 

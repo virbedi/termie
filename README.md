@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  Native macOS app for side-by-side login shells—named tiles, the focused terminal highlighted, and the shell you already use.
+  Native macOS app that keeps several real terminals side by side—named tiles, a clear focus highlight, and the same shell you already use in Terminal / VS Code / Cursor.
 </p>
 
 <p align="center">
@@ -27,6 +27,14 @@ xcodebuild -project Termie.xcodeproj -scheme Termie -destination 'platform=macOS
 open build/Build/Products/Debug/Termie.app
 ```
 
+## Using it
+
+Each tile is a normal terminal. Drop a file or screenshot onto a specific tile and Termie inserts its path at the cursor—same idea as Terminal.app, so you can hand screenshots to agents running in that tile. Clipboard screenshots paste the same way: Termie writes a temp PNG and inserts the path.
+
+Drag a tile by its title bar to reorder. Drag an edge or corner to resize; covered tiles shrink so they stay visible. **⌘⇧G** equalizes the grid again.
+
+Set a default color in Settings (new tiles start there). Click a tile’s color dot to cycle dark, light, deep blue, gray, and deep green. The menu bar icon lists every session.
+
 ## Shortcuts
 
 | Shortcut | Action |
@@ -38,8 +46,6 @@ open build/Build/Products/Debug/Termie.app
 | **⌘⇧D** | Next focused terminal color |
 | **⌘]** / **⌘[** | Next / previous |
 | **⌘1–9** | Jump to a tile |
-
-Drop a file or screenshot onto a terminal to insert its path at the cursor. Drag a window by its title bar to move it. On drop, the others shift so the windows stay in a non-overlapping grid. Drag an edge or corner to resize that window. A window it covers shrinks out of the way, down to a minimum size so it stays visible. **⌘⇧G** snaps back to a nearly equal grid. The app and new terminals share a default color in Settings. Click a tile’s color dot to cycle dark, light, deep blue, gray, and deep green. The menu bar icon lists every session.
 
 ## Claude Code
 
