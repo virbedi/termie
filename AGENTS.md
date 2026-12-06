@@ -1,6 +1,6 @@
 # Termie
 
-Native macOS shell grid. Read [agents/skills/termie/SKILL.md](agents/skills/termie/SKILL.md) before changing sessions or the terminal host.
+Native macOS terminal grid. Read [agents/skills/termie/SKILL.md](agents/skills/termie/SKILL.md) before changing sessions or the terminal host.
 
 ```sh
 swift test --package-path Packages/TermieCore

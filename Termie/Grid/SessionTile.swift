@@ -14,21 +14,25 @@ struct SessionTile: View {
     @State private var draft = ""
     @State private var headerHovering = false
     @State private var headerCursorPushed = false
+    @State private var fileDropTargeted = false
     @FocusState private var nameFocused: Bool
 
     private var isFocused: Bool { store.focusedID == session.id }
+    private var showDropHighlight: Bool { isDropTarget || fileDropTargeted }
 
     var body: some View {
         VStack(spacing: 0) {
             header
-            TerminalHost(session: session)
-                .id(session.viewGeneration)
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            TerminalHost(session: session, onFileDropTargeted: { targeted in
+                fileDropTargeted = targeted
+            })
+            .id(session.viewGeneration)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(tileFill, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
         .overlay {
             RoundedRectangle(cornerRadius: 10, style: .continuous)
-                .strokeBorder(stroke, lineWidth: isFocused || isDropTarget || hasExited ? 2 : 1)
+                .strokeBorder(stroke, lineWidth: isFocused || showDropHighlight || hasExited ? 2 : 1)
         }
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
         .shadow(color: .black.opacity(isDragging ? 0.28 : 0.14), radius: isDragging ? 18 : 7, y: isDragging ? 8 : 2)
@@ -205,8 +209,8 @@ struct SessionTile: View {
     }
 
     private var stroke: Color {
-        if isDropTarget || isFocused {
-            return Color.accentColor.opacity(isDropTarget ? 0.9 : 0.85)
+        if showDropHighlight || isFocused {
+            return Color.accentColor.opacity(showDropHighlight ? 0.9 : 0.85)
         }
         if hasExited {
             return .red.opacity(0.8)
