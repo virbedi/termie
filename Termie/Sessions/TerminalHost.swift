@@ -5,6 +5,7 @@ import TermieCore
 
 struct TerminalHost: NSViewRepresentable {
     var session: TerminalSession
+    var onFileDropTargeted: ((Bool) -> Void)? = nil
 
     @Environment(SessionStore.self) private var store
     @AppStorage(SettingsKey.fontSize) private var fontSize = 13.0
@@ -26,6 +27,10 @@ struct TerminalHost: NSViewRepresentable {
         nsView.onFocus = { [weak session] in
             guard let session else { return }
             store.focus(session.id)
+        }
+        nsView.onFileDropTargeted = { [weak session] targeted in
+            guard session != nil else { return }
+            onFileDropTargeted?(targeted)
         }
         nsView.onUsableSize = { [weak session, weak nsView] in
             guard let session, let nsView else { return }
