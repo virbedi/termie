@@ -36,10 +36,9 @@ struct TerminalHost: NSViewRepresentable {
         }
         nsView.suppressTinyFrames = false
         nsView.isHidden = false
-        // Layout often applies the real frame after this update; onUsableSize covers that.
-        if nsView.bounds.width > 2, nsView.bounds.height > 2 {
-            session.startIfNeeded()
-        }
+        // The shell usually starts when the session is created. This covers a
+        // restart whose new view is hosted before startIfNeeded ran.
+        session.startIfNeeded()
         if session.id == store.focusedID {
             claimFocusIfNeeded(nsView)
         }

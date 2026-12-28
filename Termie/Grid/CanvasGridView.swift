@@ -72,7 +72,6 @@ struct CanvasGridView: View {
                 .coordinateSpace(name: "canvas")
                 .frame(width: proxy.size.width, height: proxy.size.height)
                 .animation(.snappy(duration: 0.22), value: store.layoutEpoch)
-                .animation(.snappy(duration: 0.22), value: sessionIdentity)
             }
             .padding(6)
             .onChange(of: sessionIdentity) { _, _ in
