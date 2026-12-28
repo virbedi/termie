@@ -221,6 +221,8 @@ final class SessionStore {
         let session = TerminalSession(ordinal: ordinal, fontSize: CGFloat(stored.nonZero(or: 13)))
         session.theme = ShellEnvironment.defaultTheme()
         session.prepare(launchConfiguration())
+        // Boot the login shell immediately so profile loading overlaps tile layout.
+        session.startIfNeeded()
         return session
     }
 

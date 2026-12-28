@@ -4,8 +4,13 @@ import TermieCore
 import UniformTypeIdentifiers
 
 final class TermieTerminalView: LocalProcessTerminalView {
+    /// Starting size so the login shell can boot before SwiftUI finishes layout.
+    static let startupSize = CGSize(width: 640, height: 400)
+    /// SwiftUI briefly applies a zero or tiny frame while a tile is added, removed, or parked.
+    static let minimumUsableSide: CGFloat = 24
+
     var onFocus: (() -> Void)?
-    /// Fired when the view first has a usable size so the shell can start after layout.
+    /// Fired when the view has a usable size so a shell that is already running can take focus.
     var onUsableSize: (() -> Void)?
     /// While parked off the grid, ignore the zero frame SwiftUI applies as the tile is removed.
     var suppressTinyFrames = false
@@ -14,9 +19,20 @@ final class TermieTerminalView: LocalProcessTerminalView {
     /// True while a file / image drag is hovering this terminal (for tile chrome).
     var onFileDropTargeted: ((Bool) -> Void)?
 
+    var hasUsableSize: Bool {
+        bounds.width >= Self.minimumUsableSide && bounds.height >= Self.minimumUsableSide
+    }
+
+    /// Last size reported through `onUsableSize`, so layout passes do not steal focus.
+    private var lastUsableSize = CGSize.zero
+
     init(font: NSFont) {
         let options = TerminalOptions(scrollback: 10_000)
-        super.init(frame: .zero, font: font, options: options)
+        super.init(
+            frame: CGRect(origin: .zero, size: Self.startupSize),
+            font: font,
+            options: options
+        )
         bellStyle = .visual
         allowMouseReporting = true
         registerForDraggedTypes(Self.dropTypes)
@@ -30,20 +46,34 @@ final class TermieTerminalView: LocalProcessTerminalView {
     }
 
     override func setFrameSize(_ newSize: NSSize) {
-        if suppressTinyFrames, newSize.width < 24 || newSize.height < 24 {
+        // A transient tiny frame would shrink the PTY to a handful of columns and
+        // stall the prompt while the shell reflows. Keep the last usable size.
+        if newSize.width < Self.minimumUsableSide || newSize.height < Self.minimumUsableSide {
             return
         }
         super.setFrameSize(newSize)
-        if newSize.width > 2, newSize.height > 2 {
-            onUsableSize?()
-        }
+        noteUsableSize()
+    }
+
+    override func layout() {
+        super.layout()
+        noteUsableSize()
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         // SwiftUI hosting can rebuild the chain; keep drop registration alive.
         registerForDraggedTypes(Self.dropTypes)
-        guard window != nil, bounds.width > 2, bounds.height > 2 else { return }
+        guard window != nil, hasUsableSize else { return }
+        lastUsableSize = bounds.size
+        onUsableSize?()
+    }
+
+    private func noteUsableSize() {
+        guard hasUsableSize else { return }
+        let size = bounds.size
+        guard size != lastUsableSize else { return }
+        lastUsableSize = size
         onUsableSize?()
     }
 

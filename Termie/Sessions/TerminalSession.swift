@@ -21,7 +21,7 @@ final class TerminalSession: Identifiable {
     /// Per-tile shell chrome and SwiftTerm colors. Independent of other tiles.
     var theme: ShellTheme = .dark
     /// Last grid size, so a minimized shell keeps its rows and columns.
-    var parkedSize = CGSize(width: 640, height: 400)
+    var parkedSize = TermieTerminalView.startupSize
 
     private(set) var terminalView: TermieTerminalView
     private(set) var viewGeneration = 0
@@ -82,6 +82,7 @@ final class TerminalSession: Identifiable {
         terminalView = view
         viewGeneration += 1
         // Theme is reapplied by TerminalHost after the new view is hosted.
+        startIfNeeded()
     }
 
     func startIfNeeded() {
